@@ -42,3 +42,61 @@ summary_majors <- ai_majors %>%
 ```
 
 
+
+Shiny interactive Graph Occupations, Institutions and Graduation Rate 
+
+```{r}
+
+library(shiny)
+library(tidyverse)
+
+ui <- fluidPage(
+  titlePanel("Majors Dashboard"),
+  sidebarLayout(
+    sidebarPanel(
+      selectInput("metric", "Footprint metric:",
+                  c("Occupations", "Institutions", "Graduates")),
+      sliderInput("top_n", "Show top N fields:", min = 5, max = 37, value = 15)
+    ),
+    mainPanel(
+      plotOutput("score_plot",  height = "600px"),
+      plotOutput("detail_plot", height = "500px")
+    )
+  )
+)
+
+server <- function(input, output) {
+  score_data <- reactive({
+    summary_majors %>%
+      mutate(across(c(mean_n_occupations, mean_n_institutions, mean_n_graduates),
+                    ~ .x / max(.x)),
+             score = 100 * rowMeans(across(everything())))
+  })
+
+  output$score_plot <- renderPlot({
+    score_data() %>%
+      ggplot(aes(x = score, y = reorder(broad_field_short, score))) +
+      geom_col(fill = "#6d4aff") +
+      labs(x = "Composite score (0–100)", y = NULL)
+  })
+
+  output$detail_plot <- renderPlot({
+    metric_var <- switch(input$metric,
+      Occupations  = "mean_n_occupations",
+      Institutions = "mean_n_institutions",
+      Graduates    = "mean_n_graduates")
+
+    summary_majors %>%
+      slice_max(.data[[metric_var]], n = input$top_n) %>%
+      ggplot(aes(x = .data[[metric_var]], y = reorder(broad_field_short, .data[[metric_var]]))) +
+      geom_col(fill = "#6d4aff") +
+      labs(x = input$metric, y = NULL)
+  })
+}
+
+shinyApp(ui, server)
+
+```
+
+
+
