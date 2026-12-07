@@ -1,0 +1,259 @@
+
+---
+title: "College Majors Safest From AI"
+output:
+  flexdashboard::flex_dashboard:
+    orientation: rows
+    vertical_layout: fill
+    theme: flatly
+    css: styles.css
+    source_code: embed
+---
+
+
+```{css, echo=FALSE}
+
+/* Dashboard background and text */
+body {
+  background-color: #F5F7FA !important;
+  color: #263746 !important;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+}
+
+/* Navigation bar */
+.navbar, .navbar-inverse, #navbar {
+  background-color: #315B7E !important;
+  border: none !important;
+}
+
+/* Dashboard title */
+.navbar .navbar-brand {
+  color: #FFFFFF !important;
+  font-weight: bold;
+}
+
+/* Navigation tabs */
+.navbar .navbar-nav > li > a {
+  color: #FFFFFF !important;
+}
+
+/* Selected tab and hover */
+.navbar .navbar-nav > .active > a,
+.navbar .navbar-nav > li > a:hover {
+  background-color: #4682B4 !important;
+  color: #FFFFFF !important;
+}
+
+/* Sidebar */
+.section.sidebar, .sidebar {
+  background-color: #DCE8F2 !important;
+  color: #263746 !important;
+  border: none !important;
+  padding: 20px !important;
+}
+
+/* Headings */
+h1, h2, h3, h4 {
+  color: #315B7E !important;
+  font-weight: 600;
+}
+
+/* Chart panels */
+.chart-wrapper {
+  background-color: #FFFFFF !important;
+  border: 1px solid #DCE8F2 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 6px rgba(38, 55, 70, 0.08);
+  overflow: hidden;
+}
+
+/* Panel headings */
+.chart-wrapper .chart-title {
+  background-color: #DCE8F2 !important;
+  color: #315B7E !important;
+  font-weight: bold;
+  font-size: 16px;
+  padding: 12px;
+  border-bottom: 1px solid #C4D6E5;
+}
+
+/* Panel contents */
+.chart-stage {
+  color: #263746 !important;
+  padding: 12px;
+}
+
+/* Dashboard container */
+.dashboard-page, .dashboard-row, .dashboard-column {
+  background-color: #F5F7FA;
+}
+
+/* Links */
+a {
+  color: #4682B4;
+}
+
+```
+
+
+```{r setup, include=FALSE}
+
+
+library(flexdashboard)
+library(tidyverse)
+library(plotly)
+
+
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE
+)
+
+ai_majors <- read.csv("data/ai_salary_majors.csv")
+
+
+summary_majors <- ai_majors %>%
+  drop_na() %>%
+  select(-cip4,-field_of_study,-broad_field) %>%
+  group_by(broad_field_short) %>%
+  summarise(mean_starting_salary = mean(median_starting_salary), 
+            mean_salary_4yr = mean(median_salary_4yr), 
+            mean_ai_exposure = mean(ai_exposure), 
+            mean_ai_exposure_percentile = mean(ai_exposure_percentile), 
+            mean_ai_exposure_language = mean(ai_exposure_language), 
+            mean_ai_exposure_image = mean(ai_exposure_image), 
+            mean_n_occupations = mean(n_occupations), 
+            mean_n_institutions = mean(n_institutions), 
+            mean_n_graduates = mean(n_graduates))
+```
+
+# Overview
+
+## Column {.sidebar data-width=300}
+
+### About the Project
+
+This project... 
+
+## Row {data-height=550}
+
+### AI Exposure by Academic Field
+
+```{r}
+
+
+ai_plot <- ggplot(summary_majors, aes(
+  x = reorder(broad_field_short, mean_ai_exposure),
+  y = mean_ai_exposure,
+  text = paste(
+    "Field:", broad_field_short,
+    "<br>AI Exposure:", round(mean_ai_exposure, 3)
+  )
+)) +
+  geom_point(size = 3, color = "steelblue") +
+  labs(
+    title = "AI Exposure by Academic Field",
+    x = "Academic Field",
+    y = "Mean AI Exposure"
+  ) +
+  
+  theme_bw() +
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank(),
+    plot.title = element_text(hjust = 0.5, face = "bold")
+  ) 
+
+ggplotly(ai_plot, tooltip = "text")
+
+```
+
+## Row {data-height=450}
+
+### Figure 2
+
+```{r}
+
+```
+
+### Figure 3
+
+```{r}
+
+```
+
+# Figure 1
+
+## Row {data-height=750}
+
+### AI Exposure by Academic Field
+
+```{r}
+
+ai_plot <- ggplot(summary_majors, aes(
+  x = reorder(broad_field_short, mean_ai_exposure),
+  y = mean_ai_exposure,
+  text = paste(
+    "Field:", broad_field_short,
+    "<br>AI Exposure:", round(mean_ai_exposure, 3)
+  )
+)) +
+  geom_point(size = 3, color = "steelblue") +
+  labs(
+    title = "AI Exposure by Academic Field",
+    x = "Academic Field",
+    y = "Mean AI Exposure"
+  ) +
+  
+  theme_bw() +
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank(),
+    plot.title = element_text(hjust = 0.5, face = "bold")
+  ) 
+
+ggplotly(ai_plot, tooltip = "text")
+
+
+
+```
+
+## Row {data-height=250}
+
+### Interpretation
+
+This interactive scatterplot shows mean AI exposure in academic fields, ranked from lowest to highest exposure. Each point represents an academic field. Hover over individual points to view what field it represents and its mean AI exposure. The higher the exposure score, the more exposed the academic field is to AI. 
+
+# Figure 2
+
+## Row {data-height=750}
+
+### Figure 2
+
+```{r}
+
+```
+
+## Row {data-height=250}
+
+### Interpretation
+
+I was thinking we could include a short description of the figure here
+
+# Figure 3
+
+## Row {data-height=750}
+
+### Figure 3
+
+```{r}
+
+```
+
+## Row {data-height=250}
+
+### Interpretation
+
+I was thinking we could include a short description of the figure here
