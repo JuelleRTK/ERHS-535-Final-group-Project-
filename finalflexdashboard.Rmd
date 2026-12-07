@@ -8,6 +8,7 @@ output:
     theme: flatly
     css: styles.css
     source_code: embed
+runtime: shiny
 ---
 
 
@@ -127,15 +128,30 @@ summary_majors <- ai_majors %>%
             mean_n_occupations = mean(n_occupations), 
             mean_n_institutions = mean(n_institutions), 
             mean_n_graduates = mean(n_graduates))
+
+score_data <- summary_majors %>%
+  mutate(
+    occ_scaled  = mean_n_occupations  / max(mean_n_occupations),
+    inst_scaled = mean_n_institutions / max(mean_n_institutions),
+    grad_scaled = mean_n_graduates    / max(mean_n_graduates),
+    score = 100 * (occ_scaled + inst_scaled + grad_scaled) / 3)
+
+footprint_data <- summary_majors %>%
+  pivot_longer(cols = c(mean_n_occupations, mean_n_institutions, mean_n_graduates),
+               names_to = "metric", values_to = "value") %>%
+  mutate(metric = recode(metric,
+    mean_n_occupations  = "Occupations",
+    mean_n_institutions = "Institutions",
+    mean_n_graduates    = "Graduates"))
 ```
 
 # Overview
 
 ## Column {.sidebar data-width=300}
 
-### About the Project
+### About the Dashboard
 
-This project... 
+description of the dashboard 
 
 ## Row {data-height=550}
 
@@ -176,11 +192,91 @@ ggplotly(ai_plot, tooltip = "text")
 
 ```{r}
 
+selectInput("metric", label = "Footprint metric:",
+            choices = c("Occupations", "Institutions", "Graduates"),
+            selected = "Graduates")
+
+sliderInput("top_n", label = "Show top N fields:",
+            min = 5, max = 37, value = 15, step = 1)
+
+
+renderPlot({
+  footprint_data %>%
+    filter(metric == input$metric) %>%
+    arrange(desc(value)) %>%
+    slice_head(n = input$top_n) %>%
+    ggplot(aes(x = value, y = reorder(broad_field_short, value))) +
+    geom_col(fill = "#6d4aff") +
+    labs(x = input$metric, y = NULL)
+}, height = 610)
+
+
 ```
 
 ### Figure 3
 
-```{r}
+```{r, fig.width=12, fig.height=7}
+
+filtered_majors <- ai_majors %>%
+  filter(n_graduates >= 100)
+
+eligible_fields <- filtered_majors %>%
+  group_by(broad_field_short) %>%
+  summarize(
+    n_majors = n(),
+    field_median_salary = median(
+      median_starting_salary,
+      na.rm = TRUE
+    )
+  ) %>%
+  filter(n_majors >= 3) %>%
+  slice_max(
+    field_median_salary,
+    n = 12
+  )
+
+plot_data <- filtered_majors %>%
+  filter(
+    broad_field_short %in% eligible_fields$broad_field_short
+  )
+
+ggplot(
+  plot_data,
+  aes(
+    x = reorder(
+      broad_field_short,
+      median_starting_salary,
+      FUN = median
+    ),
+    y = median_starting_salary
+  )
+) +
+  geom_boxplot(
+    outlier.shape = NA,
+    width = 0.55
+  ) +
+  geom_jitter(
+    width = 0.10,
+    alpha = 0.45,
+    size = 1.5
+  ) +
+  coord_flip() +
+  labs(
+    title = "Starting Salaries by Broad Field",
+    subtitle = "Majors with at least 100 graduates and fields with at least 3 majors",
+    x = "Broad Field",
+    y = "Median Starting Salary"
+  ) +
+  scale_y_continuous(
+    labels = scales::dollar_format()
+  ) +
+  theme_minimal(base_size = 14) +
+theme(
+  plot.title = element_text(face = "bold", size = 16),
+  plot.subtitle = element_text(size = 12),
+  axis.title = element_text(size = 12),
+  axis.text = element_text(size = 11)
+)
 
 ```
 
@@ -228,27 +324,111 @@ This interactive scatterplot shows mean AI exposure in academic fields, ranked f
 
 # Figure 2
 
-## Row {data-height=750}
+## Row {data-height=2500}
 
-### Figure 2
+### Career Options and Academic Statistics
 
 ```{r}
+library(shiny)
+selectInput("metric", label = "Footprint metric:",
+            choices = c("Occupations", "Institutions", "Graduates"),
+            selected = "Graduates")
+
+sliderInput("top_n", label = "Show top N fields:",
+            min = 5, max = 37, value = 15, step = 1)
+
+
+renderPlot({
+  footprint_data %>%
+    filter(metric == input$metric) %>%
+    arrange(desc(value)) %>%
+    slice_head(n = input$top_n) %>%
+    ggplot(aes(x = value, y = reorder(broad_field_short, value))) +
+    geom_col(fill = "#6d4aff") +
+    labs(x = input$metric, y = NULL)
+}, height = 610)
 
 ```
+
+-----------------------------------------------------------------------
+
 
 ## Row {data-height=250}
 
 ### Interpretation
 
-I was thinking we could include a short description of the figure here
+Average number of occupations, institutions, and graduates by broad
+academic field
 
 # Figure 3
 
 ## Row {data-height=750}
 
-### Figure 3
+### Starting Salaries by Broad Field 
 
-```{r}
+```{r salary-boxplot, fig.width=12, fig.height=7}
+
+filtered_majors <- ai_majors %>%
+  filter(n_graduates >= 100)
+
+eligible_fields <- filtered_majors %>%
+  group_by(broad_field_short) %>%
+  summarize(
+    n_majors = n(),
+    field_median_salary = median(
+      median_starting_salary,
+      na.rm = TRUE
+    )
+  ) %>%
+  filter(n_majors >= 3) %>%
+  slice_max(
+    field_median_salary,
+    n = 12
+  )
+
+plot_data <- filtered_majors %>%
+  filter(
+    broad_field_short %in% eligible_fields$broad_field_short
+  )
+
+ggplot(
+  plot_data,
+  aes(
+    x = reorder(
+      broad_field_short,
+      median_starting_salary,
+      FUN = median
+    ),
+    y = median_starting_salary
+  )
+) +
+  geom_boxplot(
+    outlier.shape = NA,
+    width = 0.55
+  ) +
+  geom_jitter(
+    width = 0.10,
+    alpha = 0.45,
+    size = 1.5
+  ) +
+  coord_flip() +
+  labs(
+    title = "Starting Salaries by Broad Field",
+    subtitle = "Majors with at least 100 graduates and fields with at least 3 majors",
+    x = "Broad Field",
+    y = "Median Starting Salary"
+  ) +
+  scale_y_continuous(
+    labels = scales::dollar_format()
+  ) +
+  theme_minimal(base_size = 14) +
+theme(
+  plot.title = element_text(face = "bold", size = 16),
+  plot.subtitle = element_text(size = 12),
+  axis.title = element_text(size = 12),
+  axis.text = element_text(size = 11)
+)
+```
 
 ```
 
@@ -256,4 +436,4 @@ I was thinking we could include a short description of the figure here
 
 ### Interpretation
 
-I was thinking we could include a short description of the figure here
+Each point represents an individual major, while the boxplot summarizes the distribution of median starting salaries within each broad field. The center line represents the median. Fields farther to the right generally have higher starting salaries, with Engineering showing the highest typical starting salaries among the fields displayed.
