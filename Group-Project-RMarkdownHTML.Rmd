@@ -10,22 +10,94 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-## R Markdown
+Reading in the data to explore it using the absolute path of the data file. 
 
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
 
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+```{r}
 
-```{r cars}
-summary(cars)
+ai_majors <- read.csv("~/R_Programming_for_Research_ERHS_535/ERHS-535-Final-group-Project-/data/ai_salary_majors.csv")
+
 ```
 
-## Including Plots
+Making a smaller data frame to work with
 
-You can also embed plots, for example:
+Working on broad fields vs n_occupations, n_institutions, n_graduates
 
-```{r pressure, echo=FALSE}
-plot(pressure)
+```{r}
+library(tidyverse)
+
+summary_majors <- ai_majors %>%
+  drop_na() %>%
+  select(-cip4,-field_of_study,-broad_field) %>%
+  group_by(broad_field_short) %>%
+  summarise(mean_starting_salary = mean(median_starting_salary), 
+            mean_salary_4yr = mean(median_salary_4yr), 
+            mean_ai_exposure = mean(ai_exposure), 
+            mean_ai_exposure_percentile = mean(ai_exposure_percentile), 
+            mean_ai_exposure_language = mean(ai_exposure_language), 
+            mean_ai_exposure_image = mean(ai_exposure_image), 
+            mean_n_occupations = mean(n_occupations), 
+            mean_n_institutions = mean(n_institutions), 
+            mean_n_graduates = mean(n_graduates))
+ 
 ```
 
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+
+
+Shiny interactive Graph Occupations, Institutions and Graduation Rate 
+
+```{r}
+
+library(shiny)
+library(tidyverse)
+
+ui <- fluidPage(
+  titlePanel("Majors Dashboard"),
+  sidebarLayout(
+    sidebarPanel(
+      selectInput("metric", "Footprint metric:",
+                  c("Occupations", "Institutions", "Graduates")),
+      sliderInput("top_n", "Show top N fields:", min = 5, max = 37, value = 15)
+    ),
+    mainPanel(
+      plotOutput("score_plot",  height = "600px"),
+      plotOutput("detail_plot", height = "500px")
+    )
+  )
+)
+
+server <- function(input, output) {
+  score_data <- reactive({
+    summary_majors %>%
+      mutate(across(c(mean_n_occupations, mean_n_institutions, mean_n_graduates),
+                    ~ .x / max(.x)),
+             score = 100 * rowMeans(across(everything())))
+  })
+
+  output$score_plot <- renderPlot({
+    score_data() %>%
+      ggplot(aes(x = score, y = reorder(broad_field_short, score))) +
+      geom_col(fill = "#6d4aff") +
+      labs(x = "Composite score (0–100)", y = NULL)
+  })
+
+  output$detail_plot <- renderPlot({
+    metric_var <- switch(input$metric,
+      Occupations  = "mean_n_occupations",
+      Institutions = "mean_n_institutions",
+      Graduates    = "mean_n_graduates")
+
+    summary_majors %>%
+      slice_max(.data[[metric_var]], n = input$top_n) %>%
+      ggplot(aes(x = .data[[metric_var]], y = reorder(broad_field_short, .data[[metric_var]]))) +
+      geom_col(fill = "#6d4aff") +
+      labs(x = input$metric, y = NULL)
+  })
+}
+
+shinyApp(ui, server)
+
+```
+
+
+
