@@ -26,7 +26,7 @@ The dataset joins three public sources at the level of the college major:
 
 The flexdashboard (`dashboard.Rmd`, `runtime: shiny`) contains:
 
-- **Figure 1 — AI exposure by major**: how much each major is affected by AI exposure
+- **Figure 1 — AI exposure by major** *(interactive)*: how much each major is affected by AI exposure
 - **Figure 2 — Academic footprint** *(interactive)*: graduates, institutions offering the major, and occupations available, selectable by metric with a top-N filter
 - **Figure 3 — Starting salary**: median starting salary of each major
 
