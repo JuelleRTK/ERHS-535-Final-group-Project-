@@ -33,4 +33,4 @@ The flexdashboard (`dashboard.Rmd`, `runtime: shiny`) contains:
 Selecting a different metric or adjusting the top-N slider re-renders the affected
 charts instantly.
 
-## Repository structure
+
