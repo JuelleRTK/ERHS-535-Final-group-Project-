@@ -1,6 +1,6 @@
 # AI Exposure, Salaries & Academic Footprint by College Major
 
-An interactive flexdashboard exploring how U.S. college majors differ in AI exposure, early-career earnings, and academic scale, built to help high school students weigh what to study.
+An interactive flexdashboard exploring how U.S. college majors differ in AI exposure, early-career earnings, and academic scale, built to help high school students decide what they want to study in college and what career they would like to pursue.
 
 ## Motivation
 
