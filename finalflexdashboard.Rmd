@@ -104,6 +104,7 @@ a {
 library(flexdashboard)
 library(tidyverse)
 library(plotly)
+library(shiny)
 
 
 knitr::opts_chunk$set(
@@ -147,13 +148,17 @@ footprint_data <- summary_majors %>%
 
 # Overview
 
-## Column {.sidebar data-width=300}
+## Column {.sidebar}
 
 ### About the Dashboard
 
-description of the dashboard 
+This is an interactive flexdashboard exploring how U.S. college majors differ in AI exposure, early-career earnings, and academic scale, built to help high school students decide what they want to study in college and what career they would like to pursue.
 
-## Row {data-height=550}
+It is organized into an overview, which displays all three figures, and three individual tabs to explore each figure in more detail. The first figure is an interactive scatterplot that shows AI exposure in specific academic fields. The second figure compares the number of available occupations, institutions, and graduates. The third figure compares median starting salaries across academic fields. 
+
+This dashboard can be used to inform the decision of students who are choosing their major in college.
+
+## Row {data-height=400}
 
 ### AI Exposure by Academic Field
 
@@ -183,39 +188,39 @@ ai_plot <- ggplot(summary_majors, aes(
   ) 
 
 ggplotly(ai_plot, tooltip = "text")
-
 ```
 
-## Row {data-height=450}
+
+## Row {data-height=600}
 
 ### Career Options and Academic Statistics
 
 ```{r}
 
-selectInput("metric", label = "Footprint metric:",
+selectInput("metric_overview", label = "Footprint metric:",
             choices = c("Occupations", "Institutions", "Graduates"),
             selected = "Graduates")
 
-sliderInput("top_n", label = "Show top N fields:",
-            min = 5, max = 37, value = 15, step = 1)
-
+sliderInput("top_n_overview", label = "Show top N fields:",
+            min = 5, max = 37, value = 10, step = 1)
 
 renderPlot({
   footprint_data %>%
-    filter(metric == input$metric) %>%
+    filter(metric == input$metric_overview) %>%
     arrange(desc(value)) %>%
-    slice_head(n = input$top_n) %>%
+    slice_head(n = input$top_n_overview) %>%
     ggplot(aes(x = value, y = reorder(broad_field_short, value))) +
     geom_col(fill = "#6d4aff") +
-    labs(x = input$metric, y = NULL)
-}, height = 610)
-
+    labs(x = input$metric_overview, y = NULL)
+}, height = 375)
 
 ```
 
+
+
 ### Starting Salaries by Broad Field
 
-```{r, fig.width=12, fig.height=7}
+```{r salary-boxplot-overview}
 
 filtered_majors <- ai_majors %>%
   filter(n_graduates >= 100)
@@ -239,7 +244,7 @@ plot_data <- filtered_majors %>%
   filter(
     broad_field_short %in% eligible_fields$broad_field_short
   )
-
+renderPlot({
 ggplot(
   plot_data,
   aes(
@@ -276,17 +281,18 @@ theme(
   plot.subtitle = element_text(size = 12),
   axis.title = element_text(size = 12),
   axis.text = element_text(size = 11)
-)
-
+)})
 ```
+
 
 # Figure 1 {data-orientation=columns}
 
-## Row {data-height=750}
+## Column {data-width=750}
 
-### AI Exposure by Academic Field 
+### AI Exposure by Academic Field
 
 ```{r}
+
 
 ai_plot <- ggplot(summary_majors, aes(
   x = reorder(broad_field_short, mean_ai_exposure),
@@ -311,12 +317,9 @@ ai_plot <- ggplot(summary_majors, aes(
   ) 
 
 ggplotly(ai_plot, tooltip = "text")
-
-
-
 ```
 
-## Row {data-height=250}
+## Column {data-width=250}
 
 ### Interpretation
 
@@ -430,7 +433,6 @@ theme(
 )
 ```
 
-```
 
 ## Row {data-height=250}
 
