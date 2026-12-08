@@ -188,7 +188,7 @@ ggplotly(ai_plot, tooltip = "text")
 
 ## Row {data-height=450}
 
-### Figure 2
+### Career Options and Academic Statistics
 
 ```{r}
 
@@ -213,7 +213,7 @@ renderPlot({
 
 ```
 
-### Figure 3
+### Starting Salaries by Broad Field
 
 ```{r, fig.width=12, fig.height=7}
 
@@ -280,11 +280,11 @@ theme(
 
 ```
 
-# Figure 1
+# Figure 1 {data-orientation=columns}
 
 ## Row {data-height=750}
 
-### AI Exposure by Academic Field
+### AI Exposure by Academic Field 
 
 ```{r}
 
@@ -322,7 +322,7 @@ ggplotly(ai_plot, tooltip = "text")
 
 This interactive scatterplot shows mean AI exposure in academic fields, ranked from lowest to highest exposure. Each point represents an academic field. Hover over individual points to view what field it represents and its mean AI exposure. The higher the exposure score, the more exposed the academic field is to AI. 
 
-# Figure 2
+# Figure 2 {data-orientation=columns}
 
 ## Row {data-height=2500}
 
@@ -360,7 +360,7 @@ renderPlot({
 Average number of occupations, institutions, and graduates by broad
 academic field
 
-# Figure 3
+# Figure 3 {data-orientation=columns}
 
 ## Row {data-height=750}
 
