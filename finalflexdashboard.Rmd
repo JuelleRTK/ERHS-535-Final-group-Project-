@@ -1,14 +1,13 @@
 
 ---
 title: "College Majors Safest From AI"
-output:
+output: 
   flexdashboard::flex_dashboard:
     orientation: rows
     vertical_layout: fill
     theme: flatly
     css: styles.css
     source_code: embed
-runtime: shiny
 ---
 
 
