@@ -8,6 +8,7 @@ output:
     theme: flatly
     css: styles.css
     source_code: embed
+runtime: shiny
 ---
 
 
@@ -188,6 +189,7 @@ ai_plot <- ggplot(summary_majors, aes(
   ) 
 
 ggplotly(ai_plot, tooltip = "text")
+
 ```
 
 
@@ -319,6 +321,7 @@ ai_plot <- ggplot(summary_majors, aes(
   ) 
 
 ggplotly(ai_plot, tooltip = "text")
+
 ```
 
 ## Column {data-width=250}
