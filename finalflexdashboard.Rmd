@@ -144,6 +144,7 @@ footprint_data <- summary_majors %>%
     mean_n_occupations  = "Occupations",
     mean_n_institutions = "Institutions",
     mean_n_graduates    = "Graduates"))
+
 ```
 
 # Overview
@@ -188,6 +189,7 @@ ai_plot <- ggplot(summary_majors, aes(
   ) 
 
 ggplotly(ai_plot, tooltip = "text")
+
 ```
 
 
@@ -199,10 +201,12 @@ ggplotly(ai_plot, tooltip = "text")
 
 selectInput("metric_overview", label = "Footprint metric:",
             choices = c("Occupations", "Institutions", "Graduates"),
-            selected = "Graduates")
+            selected = "Graduates",
+            width = "100%")
 
 sliderInput("top_n_overview", label = "Show top N fields:",
-            min = 5, max = 37, value = 10, step = 1)
+            min = 5, max = 37, value = 10, step = 1,
+            width = "100%")
 
 renderPlot({
   footprint_data %>%
@@ -212,7 +216,7 @@ renderPlot({
     ggplot(aes(x = value, y = reorder(broad_field_short, value))) +
     geom_col(fill = "#6d4aff") +
     labs(x = input$metric_overview, y = NULL)
-}, height = 375)
+}, height = 140)
 
 ```
 
@@ -317,6 +321,7 @@ ai_plot <- ggplot(summary_majors, aes(
   ) 
 
 ggplotly(ai_plot, tooltip = "text")
+
 ```
 
 ## Column {data-width=250}
@@ -327,18 +332,21 @@ This interactive scatterplot shows mean AI exposure in academic fields, ranked f
 
 # Figure 2 {data-orientation=columns}
 
-## Row {data-height=2500}
+## Column {data-width=750}
 
 ### Career Options and Academic Statistics
 
 ```{r}
 library(shiny)
+
 selectInput("metric", label = "Footprint metric:",
             choices = c("Occupations", "Institutions", "Graduates"),
-            selected = "Graduates")
+            selected = "Graduates",
+            width = "100%")
 
 sliderInput("top_n", label = "Show top N fields:",
-            min = 5, max = 37, value = 15, step = 1)
+            min = 5, max = 37, value = 15, step = 1,
+            width = "100%")
 
 
 renderPlot({
@@ -349,14 +357,13 @@ renderPlot({
     ggplot(aes(x = value, y = reorder(broad_field_short, value))) +
     geom_col(fill = "#6d4aff") +
     labs(x = input$metric, y = NULL)
-}, height = 610)
+}, height = 410)
 
 ```
 
 -----------------------------------------------------------------------
 
-
-## Row {data-height=250}
+## Column {data-width=250}
 
 ### Interpretation
 
